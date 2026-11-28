@@ -1,9 +1,10 @@
 #include "Configuration.hpp"
 #include "PiecesOfCode.hpp"
+#include "../../Framework/Localization.hpp"
 
 /*
 # ========================================================================================= #
-# Text Spacing
+# 文本对齐间距
 # ========================================================================================= #
 */
 
@@ -51,41 +52,41 @@ uint32_t GConfig::GetFunctionSpacing()
 
 /*
 # ========================================================================================= #
-# Generator Settings
+# 生成器设置
 # ========================================================================================= #
 */
 
-// If set to true this will auto include "Windows.h" in your sdk, along with renaming some windows functions that could conflict with windows macros.
+// 设为 true 时，生成的 SDK 会自动包含 "Windows.h"，并重命名部分可能与 Windows 宏冲突的函数。
 bool GConfig::m_useWindows = true;
 
-// If you want to use objects internal integer for finding static classes and functions, note that these will change every time the game updates.
+// 如果你希望用对象内部整数（ObjectInternalInteger）来查找静态类和函数，设为 true；注意游戏每次更新后这些值都会变化。
 bool GConfig::m_useConstants = true;
 
-// If you want to remove the "iNative" index on functions before calling process event.
+// 是否在调用 ProcessEvent 之前去掉函数上的 "iNative" 索引。
 bool GConfig::m_removeNativeIndex = true;
 
-// If you want to remove the "FUNC_Native" flag on functions before calling process event.
+// 是否在调用 ProcessEvent 之前去掉函数上的 "FUNC_Native" 标志位。
 bool GConfig::m_removeNativeFlags = true;
 
-// If you want the EFunctionFlags, EPropertyFlags, and EObjectFlags enums so be printed in the final sdk.
+// 是否在最终 SDK 中输出 EFunctionFlags、EPropertyFlags、EObjectFlags 这几个枚举。
 bool GConfig::m_printEnumFlags = true;
 
-// If you want to use strongly typed enum classes over normal ones.
+// 是否使用强类型枚举（enum class）代替普通枚举。
 bool GConfig::m_useEnumClasses = true;
 
-// Underlying enum type if you set "m_useEnumClasses" to true.
+// 当 "m_useEnumClasses" 为 true 时，枚举的底层类型。
 std::string GConfig::m_enumClassType = "uint8_t";
 
-// Used to calculate property sizes and missed offsets.
+// 用于计算属性大小和补齐缺失的偏移。
 uint32_t GConfig::m_gameAlignment = 0x4;
 
-// Forced alignment used in the final sdk.
+// 最终 SDK 中强制使用的对齐。
 uint32_t GConfig::m_finalAlignment = 0x4;
 
-// Names of classes or structs you don't want generated in the final sdk.
+// 不希望出现在最终 SDK 中的类名或结构体名。
 std::vector<std::string> GConfig::m_blacklistedTypes = { "FPointer", "FQWord", "FScriptDelegate" };
 
-// Names of classes or structs you want to override with your own custom one.
+// 用你自己写的自定义结构体覆盖同名结构体。
 std::map<std::string, std::string> GConfig::m_typeOverrides = {
     { "FExampleStruct", PiecesOfTypes::Example_Struct }
 };
@@ -167,20 +168,20 @@ std::string GConfig::GetTypeOverride(const std::string& name)
 
 /*
 # ========================================================================================= #
-# Process Event
+# ProcessEvent
 # ========================================================================================= #
 */
 
-// If you want to use "m_peIndex" change this to true, if not virutal voids will be generated from "m_peMask" and "m_pePattern".
+// 如果你想用 "m_peIndex"，把这里改成 true；否则会根据 "m_peMask" 和 "m_pePattern" 生成虚函数。
 bool GConfig::m_useIndex = false;
 
-// Position where the process event function is in UObject's VfTable.
+// ProcessEvent 在 UObject 虚函数表（VfTable）中的位置。
 int32_t GConfig::m_peIndex = -1;
 
-// Half byte mask, use question marks for unknown data.
+// 半字节掩码，未知数据用问号表示。
 std::string GConfig::m_peMask = "xxx???x";
 
-// First value is the actual hex escaped pattern, second value is the string version of it printed in the final sdk.
+// 第一个值是实际的十六进制转义特征码，第二个值是最终打印到 SDK 中的字符串形式。
 std::pair<uint8_t*, std::string> GConfig::m_pePattern = { (uint8_t*)"\x10\x11\x12\x00\x00\x00\x13", "\\x10\\x11\\x12\\x00\\x00\\x00\\x13" };
 
 bool GConfig::UsingProcessEventIndex()
@@ -210,27 +211,27 @@ const std::string& GConfig::GetProcessEventStr()
 
 /*
 # ========================================================================================= #
-# Global Objects & Names
+# 全局对象与名称（GObjects / GNames）
 # ========================================================================================= #
 */
 
-// If want to use offsets or patterns to initialize global objects and names.
+// 是否使用偏移（offsets）或特征码（patterns）来初始化全局对象与名称。
 bool GConfig::m_useOffsets = false;
 
 uintptr_t GConfig::m_gobjectOffset = 0x0;
 
-// Half byte mask, use question marks for unknown data.
+// 半字节掩码，未知数据用问号表示。
 std::string GConfig::m_gobjectMask = "xxx???x";
 
-// First value is the actual hex escaped pattern, second value is the string version of it printed in the final sdk.
+// 第一个值是实际的十六进制转义特征码，第二个值是最终打印到 SDK 中的字符串形式。
 std::pair<uint8_t*, std::string> GConfig::m_gobjectPattern = { (uint8_t*)"\x10\x11\x12\x00\x00\x00\x13", "\\x10\\x11\\x12\\x00\\x00\\x00\\x13" };
 
 uintptr_t GConfig::m_gnameOffset = 0x0;
 
-// Half byte mask, use question marks for unknown data.
+// 半字节掩码，未知数据用问号表示。
 std::string GConfig::m_gnameMask = "xxx???x";
 
-// First value is the actual hex escaped pattern, second value is the string version of it printed in the final sdk.
+// 第一个值是实际的十六进制转义特征码，第二个值是最终打印到 SDK 中的字符串形式。
 std::pair<uint8_t*, std::string> GConfig::m_gnamePattern = { (uint8_t*)"\x10\x11\x12\x00\x00\x00\x13", "\\x10\\x11\\x12\\x00\\x00\\x00\\x13" };
 
 bool GConfig::UsingOffsets()
@@ -280,21 +281,23 @@ const std::string& GConfig::GetGNameMask()
 
 /*
 # ========================================================================================= #
-# Game Info
+# 游戏信息
 # ========================================================================================= #
 */
 
-// Mainly just used for the printed headers at the top of each generated file.
-std::string GConfig::m_gameNameLong = "Template Game";
+// 主要用于每个生成文件顶部的注释标题，可以写中文。
+std::string GConfig::m_gameNameLong = "模板游戏";
 
-// This is used for the output folder name, along with the printed headers at the top of each file.
+// 用作输出文件夹名称，同时出现在每个文件顶部的注释标题里。
 std::string GConfig::m_gameNameShort = "TSDK";
 
-// Optional, mainly for your own sake, like comparing sdks you generate or release to people.
+// 可选，主要方便你自己区分不同版本的 SDK。
 std::string GConfig::m_gameVersion = "1.0.0.0";
 
-// Directory folder that your want your sdk to be generated in.
-std::filesystem::path GConfig::m_outputPath = "I_FORGOT_TO_SET_A_PATH";
+// 你希望 SDK 生成到哪个目录。支持中文路径，请用 Loc::ToPath 包住路径字符串，例如：
+//     Loc::ToPath("D:/游戏SDK/输出")
+// 直接写 "D:/游戏SDK/输出" 也可以，但用 Loc::ToPath 能保证在任何系统区域设置下都正确。
+std::filesystem::path GConfig::m_outputPath = Loc::ToPath("I_FORGOT_TO_SET_A_PATH");
 
 const std::string& GConfig::GetGameNameLong()
 {

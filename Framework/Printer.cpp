@@ -1,4 +1,5 @@
 #include "Printer.hpp"
+#include "Localization.hpp"
 #include "../Engine/Engine.hpp"
 
 namespace Printer
@@ -137,12 +138,12 @@ namespace Printer
         stream << "/*\n";
         stream << "#############################################################################################\n";
         stream << "# " << GConfig::GetGameNameLong() << " (" << GConfig::GetGameNameShort() + ") SDK " << GConfig::GetGameVersion() << "\n";
-        stream << "# Generated with the " << GEngine::GetName() << " " << GEngine::GetVersion() << "\n";
+        stream << "# 本文件由 " << GEngine::GetName() << " " << GEngine::GetVersion() << " 自动生成\n";
         stream << "# ========================================================================================= #\n";
-        stream << "# File: " << fileName << "." << fileExtension << "\n";
+        stream << "# 文件: " << fileName << "." << fileExtension << "\n";
         stream << "# ========================================================================================= #\n";
-        stream << "# Credits: " << GEngine::GetCredits() << "\n";
-        stream << "# Links: " << GEngine::GetLinks() << "\n";
+        stream << "# 作者: " << GEngine::GetCredits() << "\n";
+        stream << "# 链接: " << GEngine::GetLinks() << "\n";
         stream << "#############################################################################################\n";
         stream << "*/\n";
 
@@ -173,6 +174,9 @@ namespace Printer
 
     void Header(std::ofstream& stream, const std::string& fileName, const std::string& fileExtension, bool bPragmaPush)
     {
+        // 写入 UTF-8 BOM，保证 Visual Studio 等编辑器按 UTF-8 解析中文注释。
+        Loc::WriteBom(stream);
+
         std::ostringstream sStream;
         Header(sStream, fileName, fileExtension, bPragmaPush);
         stream << sStream.str();

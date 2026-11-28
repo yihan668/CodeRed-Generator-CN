@@ -1,28 +1,29 @@
 #pragma once
 #include <map>
+#include <vector>
 #include <string>
 #include <filesystem>
 
 /*
 # ========================================================================================= #
-# Template Configuration
+# 模板配置（中文版）
 # ========================================================================================= #
 */
 
-// Uncomment this if you want to disable file logging during generation.
+// 取消注释可关闭生成过程中的日志文件写入。
 //#define NO_LOGGING
 
-// Uncomment this if your game uses wide characters (UTF16), the default is UTF8!
+// 如果你的游戏使用宽字符（UTF16），取消注释这一行；默认使用 UTF8。
 //#define UTF16
 
-// Uncomment this if your game uses wide characters (UTF16) for FStrings!
+// 如果你的游戏 FString 使用宽字符（UTF16），取消注释这一行。
 //#define UTF16_FSTRING
 
-// Below are global variables for the generator, make changes in in the cpp file only!
+// 以下是生成器的全局配置，请只在 cpp 文件中修改具体数值！
 
 class GConfig
 {
-private: // Text spacing.
+private: // 文本对齐间距。
 	static uint32_t m_constantSpacing;
 	static uint32_t m_commentSpacing; 
 	static uint32_t m_enumSpacing;
@@ -38,7 +39,7 @@ public:
 	static uint32_t GetStructSpacing();
 	static uint32_t GetFunctionSpacing();
 
-private: // Generator settings.
+private: // 生成器设置。
 	static bool m_useWindows;
 	static bool m_useConstants;
 	static bool m_removeNativeIndex;
@@ -65,7 +66,7 @@ public:
 	static bool IsTypeOveridden(const std::string& name);
 	static std::string GetTypeOverride(const std::string& name);
 
-private: // Process event.
+private: // ProcessEvent 相关。
 	static bool m_useIndex;
 	static int32_t m_peIndex;
 	static std::string m_peMask;
@@ -78,7 +79,7 @@ public:
 	static const std::string& GetProcessEventStr();
 	static const std::string& GetProcessEventMask();
 
-private: // Global objects & names.
+private: // 全局对象与名称（GObjects / GNames）。
 	static bool m_useOffsets;
 	static uintptr_t m_gobjectOffset;
 	static std::string m_gobjectMask;
@@ -98,7 +99,7 @@ public:
 	static const std::string& GetGNameStr();
 	static const std::string& GetGNameMask();
 
-private: // Game info.
+private: // 游戏信息。
 	static std::string m_gameNameLong;
 	static std::string m_gameNameShort;
 	static std::string m_gameVersion;

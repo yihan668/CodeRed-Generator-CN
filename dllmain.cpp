@@ -993,11 +993,12 @@ bool GLogger::Open()
         if (std::filesystem::exists(fullDirectory))
         {
             m_file.open(fullDirectory / (GEngine::GetName() + ".log"));
+            Loc::WriteBom(m_file); // 日志同样以 UTF-8 BOM 开头，避免中文乱码。
             return true;
         }
         else
         {
-            Utils::MessageboxError("Error: Failed to create the log file, might not have the right permissions or your directory is invalid!");
+            Utils::MessageboxError("错误：创建日志文件失败，可能是权限不足或输出目录无效！");
         }
     }
 #endif
@@ -1054,7 +1055,7 @@ void GLogger::LogObject(const std::string& title, const UnrealObject& unrealObj)
             Printer::FillRight(m_file, ' ', (LOG_FILE_SPACING - (unrealObj.ValidName.length() + title.length())));
         }
 
-        m_file << " - Instance: " << Printer::Hex(unrealObj.Object) << std::endl;
+        m_file << " - 实例: " << Printer::Hex(unrealObj.Object) << std::endl;
     }
 #endif
 }
@@ -1064,9 +1065,9 @@ void GLogger::LogClassSize(class UClass* uClass, size_t localSize)
 #ifndef NO_LOGGING
     if (m_file.is_open() && uClass)
     {
-        m_file << "Error: Incorrect class size detected for \"" << uClass->GetFullName() << "\"!\n";
-        m_file << "Error: Reported size " << localSize << "\n";
-        m_file << "Error: Actual size " << uClass->PropertySize << std::endl;
+        m_file << "错误: 检测到 \"" << uClass->GetFullName() << "\" 的类大小不正确！\n";
+        m_file << "错误: 上报大小 " << localSize << "\n";
+        m_file << "错误: 实际大小 " << uClass->PropertySize << std::endl;
     }
 #endif
 }
@@ -1076,10 +1077,10 @@ void GLogger::LogStructPadding(class UScriptStruct* uScriptStruct, size_t paddin
 #ifndef NO_LOGGING
     if (m_file.is_open() && uScriptStruct)
     {
-        m_file << "Info: Extra padding detected!\n";
-        m_file << "Info: Property size " << Printer::Hex(uScriptStruct->PropertySize, 1) << "\n";
-        m_file << "Info: Min alignment " << Printer::Hex(uScriptStruct->MinAlignment, 1) << "\n";
-        m_file << "Info: Extra padding " << Printer::Hex(padding, 1) << std::endl;
+        m_file << "提示: 检测到额外填充！\n";
+        m_file << "提示: 属性大小 " << Printer::Hex(uScriptStruct->PropertySize, 1) << "\n";
+        m_file << "提示: 最小对齐 " << Printer::Hex(uScriptStruct->MinAlignment, 1) << "\n";
+        m_file << "提示: 额外填充 " << Printer::Hex(padding, 1) << std::endl;
     }
 #endif
 }
@@ -1089,7 +1090,10 @@ namespace Utils
     void MessageboxExt(const std::string& message, uint32_t flags)
     {
 #ifdef _WIN32
-        MessageBoxA(NULL, message.c_str(), GEngine::GetName().c_str(), flags);
+        // 使用宽字符版本弹窗，中文在任何区域设置下都能正确显示。
+        const std::wstring wideMessage = Loc::ToWide(message);
+        const std::wstring wideTitle = Loc::ToWide(GEngine::GetName());
+        ::MessageBoxW(NULL, wideMessage.c_str(), wideTitle.c_str(), flags);
 #endif
     }
 
@@ -1413,7 +1417,7 @@ namespace ConstGenerator
         if (unrealObj.IsValid())
         {
 #ifndef NO_LOGGING
-            GLogger::LogObject("Const: ", unrealObj);
+            GLogger::LogObject("常量: ", unrealObj);
 #endif
 
             if (!unrealObj.ValidName.empty())
@@ -1500,7 +1504,7 @@ namespace EnumGenerator
         if (unrealObj.IsValid())
         {
 #ifndef NO_LOGGING
-            GLogger::LogObject("Enum: ", unrealObj);
+            GLogger::LogObject("枚举: ", unrealObj);
 #endif
 
             std::ostringstream enumStream;
@@ -1647,9 +1651,9 @@ namespace StructGenerator
             else
             {
 #ifndef NO_LOGGING
-                GLogger::Log("Error: No registered members found for struct type \"" + Member::GetName(structType) + "\"!");
+                GLogger::Log("错误: 结构体类型 \"" + Member::GetName(structType) + "\" 没有任何已注册的成员！");
 #endif
-                Utils::MessageboxError("Error: No registered members found for struct type \"" + Member::GetName(structType) + "\"!");
+                Utils::MessageboxError("错误：结构体类型 \"" + Member::GetName(structType) + "\" 没有任何已注册的成员！");
             }
         }
     }
@@ -1667,7 +1671,7 @@ namespace StructGenerator
             }
 
 #ifndef NO_LOGGING
-            GLogger::LogObject("ScriptStruct: ", unrealObj);
+            GLogger::LogObject("脚本结构体: ", unrealObj);
 #endif
 
             std::ostringstream structStream;
@@ -2153,15 +2157,15 @@ namespace ClassGenerator
 #ifndef NO_LOGGING
                     GLogger::LogClassSize(uClass, localSize);
 #endif
-                    Utils::MessageboxError("Error: Incorrect class size detected for \"" + Member::GetName(classType) + "\", check the log file for more details!");
+                    Utils::MessageboxError("错误：检测到 \"" + Member::GetName(classType) + "\" 的类大小不正确，请查看日志文件获取更多信息！");
                 }
             }
             else
             {
 #ifndef NO_LOGGING
-                GLogger::Log("Error: No registered members found for class \"" + uClass->GetName() + "\"!");
+                GLogger::Log("错误: 类 \"" + uClass->GetName() + "\" 没有任何已注册的成员！");
 #endif
-                Utils::MessageboxError("Error: No registered members found for \"" + Member::GetName(classType) + "\"!");
+                Utils::MessageboxError("错误：\"" + Member::GetName(classType) + "\" 没有任何已注册的成员！");
             }
         }
     }
@@ -2180,7 +2184,7 @@ namespace ClassGenerator
             }
 
 #ifndef NO_LOGGING
-            GLogger::LogObject("Class: ", unrealObj);
+            GLogger::LogObject("类: ", unrealObj);
 #endif
 
             std::ostringstream classStream;
@@ -2747,13 +2751,13 @@ namespace FunctionGenerator
         }
         else
         {
-            stream << "\n\t// FIX PROCESSEVENT IN CONFIGURATION.CPP, INVALID INDEX";
-            Utils::MessageboxWarn("Warning: ProcessEvent is not configured correctly in \"Configuration.cpp\", you set \"UsingIndex\" to true yet you did not provide a valid index for process event!");
+            stream << "\n\t// 请在 Configuration.cpp 中修正 ProcessEvent 配置，当前索引无效";
+            Utils::MessageboxWarn("警告：\"Configuration.cpp\" 中的 ProcessEvent 配置不正确，你把 \"UsingIndex\" 设为了 true，但没有提供有效的 ProcessEvent 索引！");
         }
 
         if (processEventAddress)
         {
-            stream << "\n\t// Virtual Functions\n\n";
+            stream << "\n\t// 虚函数\n\n";
 
             for (uint32_t index = 0; index < 1024; index++) // 1024 is just for infinite loop protection.
             {
@@ -2774,8 +2778,8 @@ namespace FunctionGenerator
         }
         else
         {
-            stream << "\n\t// FIX PROCESSEVENT IN CONFIGURATION.CPP, INVALID ADDRESS";
-            Utils::MessageboxWarn("Warning: ProcessEvent is not configured correctly in \"Configuration.cpp\", failed to find a valid address!");
+            stream << "\n\t// 请在 Configuration.cpp 中修正 ProcessEvent 配置，当前地址无效";
+            Utils::MessageboxWarn("警告：\"Configuration.cpp\" 中的 ProcessEvent 配置不正确，未能找到有效地址！");
         }
     }
 
@@ -3361,7 +3365,7 @@ namespace Generator
 
         Printer::Header(headersFile, "SdkHeaders", "hpp", false);
         headersFile << "#pragma once\n";
-        Printer::Section(headersFile, "Includes");
+        Printer::Section(headersFile, "头文件包含");
 
         headersFile << "#include \"GameDefines.hpp\"\n";
         std::vector<UnrealObject>* packages = GCache::GetPackages();
@@ -3407,11 +3411,11 @@ namespace Generator
 
         if (GConfig::PrintEnumFlags())
         {
-            Printer::Section(definesFile, "Flags");
+            Printer::Section(definesFile, "标志位");
             definesFile << PiecesOfCode::EEnumFlags;
         }
 
-        Printer::Section(definesFile, "Globals");
+        Printer::Section(definesFile, "全局变量");
 
         if (GConfig::UsingOffsets())
         {
@@ -3436,7 +3440,7 @@ namespace Generator
             definesFile << "#define ProcessEvent_Mask\t\t(const char*)\"" << GConfig::GetProcessEventMask() << "\"\n";
         }
 
-        Printer::Section(definesFile, "Classes");
+        Printer::Section(definesFile, "类");
         definesFile << PiecesOfCode::TArray_Iterator << "\n";
         definesFile << PiecesOfCode::TArray_Class << "\n";
         definesFile << PiecesOfCode::TMap_Class << "\n";
@@ -3444,7 +3448,7 @@ namespace Generator
         definesFile << "extern class TArray<class UObject*>* GObjects;\n";
         definesFile << "extern class TArray<class FNameEntry*>* GNames;\n";
 
-        Printer::Section(definesFile, "Structs");
+        Printer::Section(definesFile, "结构体");
         definesFile << PiecesOfCode::FNameEntry_Struct << "\n";
         StructGenerator::GenerateStructMembers(definesFile, EClassTypes::FNameEntry);
 
@@ -3473,7 +3477,7 @@ namespace Generator
         Printer::Header(definesFile, "GameDefines", "cpp", false);
 
         definesFile << "#include \"GameDefines.hpp\"\n";
-        Printer::Section(definesFile, "Initialize Globals");
+        Printer::Section(definesFile, "初始化全局变量");
         definesFile << "class TArray<class UObject*>* GObjects{};\n";
         definesFile << "class TArray<class FNameEntry*>* GNames{};\n\n";
 
@@ -3492,7 +3496,7 @@ namespace Generator
                 if (packageObj.IsValid())
                 {
 #ifndef NO_LOGGING
-                    GLogger::Log("\nProcessing Package: " + packageObj.ValidName + "\n");
+                    GLogger::Log("\n正在处理包: " + packageObj.ValidName + "\n");
 #endif
 
                     std::ofstream file;
@@ -3500,7 +3504,7 @@ namespace Generator
                     // Structs
                     file.open(directory / (packageObj.ValidName + "_structs.hpp"));
                     Printer::Header(file, (packageObj.ValidName + "_structs"), "hpp", true);
-                    Printer::Section(file, "Structs");
+                    Printer::Section(file, "结构体");
                     StructGenerator::ProcessStructs(file, packageObj.Object);
                     Printer::Footer(file, true);
                     file.close();
@@ -3508,11 +3512,11 @@ namespace Generator
                     // Classes
                     file.open(directory / (packageObj.ValidName + "_classes.hpp"));
                     Printer::Header(file, (packageObj.ValidName + "_classes"), "hpp", true);
-                    Printer::Section(file, "Constants");
+                    Printer::Section(file, "常量");
                     ConstGenerator::ProcessConsts(file, packageObj.Object);
-                    Printer::Section(file, "Enums");
+                    Printer::Section(file, "枚举");
                     EnumGenerator::ProcessEnums(file, packageObj.Object);
-                    Printer::Section(file, "Classes");
+                    Printer::Section(file, "类");
                     ClassGenerator::ProcessClasses(file, packageObj.Object);
                     Printer::Footer(file, true);
                     file.close();
@@ -3520,7 +3524,7 @@ namespace Generator
                     // Parameters
                     file.open(directory / (packageObj.ValidName + "_parameters.hpp"));
                     Printer::Header(file, (packageObj.ValidName + "_parameters"), "hpp", true);
-                    Printer::Section(file, "Parameters");
+                    Printer::Section(file, "参数");
                     ParameterGenerator::ProcessParameters(file, packageObj.Object);
                     Printer::Footer(file, true);
                     file.close();
@@ -3528,7 +3532,7 @@ namespace Generator
                     // Functions
                     file.open(directory / (packageObj.ValidName + "_classes.cpp"));
                     Printer::Header(file, (packageObj.ValidName + "_classes"), "cpp", true);
-                    Printer::Section(file, "Functions");
+                    Printer::Section(file, "函数");
                     FunctionGenerator::ProcessFunctions(file, packageObj.Object);
                     Printer::Footer(file, true);
                     file.close();
@@ -3537,7 +3541,7 @@ namespace Generator
         }
         else
         {
-            Utils::MessageboxError("Failed locate the given directory, cannot generate an SDK!");
+            Utils::MessageboxError("错误：找不到指定目录，无法生成 SDK！");
         }
     }
 
@@ -3554,7 +3558,7 @@ namespace Generator
         {
             if (Initialize(true))
             {
-                Utils::MessageboxInfo("SDK generation has started, do not close the game until prompted to do so!");
+                Utils::MessageboxInfo("SDK 已开始生成，在弹出完成提示前请不要关闭游戏！");
                 std::chrono::time_point startTime = std::chrono::system_clock::now();
 
                 ProcessPackages(headerDirectory);
@@ -3567,16 +3571,16 @@ namespace Generator
                 std::string formattedTime = Printer::Precision(std::chrono::duration<float>(endTime - startTime).count(), 4);
 
 #ifndef NO_LOGGING
-                GLogger::Log("\n" + GConfig::GetGameNameShort() + " generated in " + formattedTime + " seconds.");
+                GLogger::Log("\n" + GConfig::GetGameNameShort() + " 生成完成，耗时 " + formattedTime + " 秒。");
                 GLogger::Close();
 #endif
 
-                Utils::MessageboxInfo("SDK generation complete, finished in " + formattedTime + " seconds!");
+                Utils::MessageboxInfo("SDK 生成完成，耗时 " + formattedTime + " 秒！");
             }
         }
         else
         {
-            Utils::MessageboxError("Failed to create the desired directory, cannot generate an SDK!");
+            Utils::MessageboxError("错误：创建目标目录失败，无法生成 SDK！");
         }
     }
 
@@ -3584,7 +3588,7 @@ namespace Generator
     {
         if (!GConfig::HasOutputPath())
         {
-            Utils::MessageboxError("Looks like you forgot to set an output path for the generator! Please edit the output path in \"Configuration.cpp\" and recompile.");
+            Utils::MessageboxError("看起来你还没有设置输出路径！请在 \"Configuration.cpp\" 中修改输出路径后重新编译。");
             return false;
         }
 
@@ -3657,16 +3661,16 @@ namespace Generator
 
                 if (bCreateLog && GLogger::Open())
                 {
-                    GLogger::Log("Base: " + Printer::Hex(Retrievers::GetBaseAddress(), sizeof(uintptr_t)));
+                    GLogger::Log("基址: " + Printer::Hex(Retrievers::GetBaseAddress(), sizeof(uintptr_t)));
                     GLogger::Log("GObjects: " + Printer::Hex(GObjects));
                     GLogger::Log("GNames: " + Printer::Hex(GNames));
-                    GLogger::Log("\n" + GConfig::GetGameNameShort() + " objects cached in " + formattedTime + " seconds.");
+                    GLogger::Log("\n" + GConfig::GetGameNameShort() + " 对象缓存完成，耗时 " + formattedTime + " 秒。");
                 }
 #endif
             }
             else
             {
-                Utils::MessageboxError("Failed to validate GObject & GNames, please make sure you have them configured properly in \"Configuration.cpp\"!");
+                Utils::MessageboxError("错误：GObjects 与 GNames 校验失败，请确认已在 \"Configuration.cpp\" 中正确配置！");
                 return false;
             }
         }
@@ -3676,7 +3680,7 @@ namespace Generator
 #ifndef NO_LOGGING
             if (bCreateLog && GLogger::Open()) // Will return false if the file is already open.
             {
-                GLogger::Log("Base: " + Printer::Hex(Retrievers::GetBaseAddress(), sizeof(uintptr_t)));
+                GLogger::Log("基址: " + Printer::Hex(Retrievers::GetBaseAddress(), sizeof(uintptr_t)));
                 GLogger::Log("GObjects: " + Printer::Hex(GObjects));
                 GLogger::Log("GNames: " + Printer::Hex(GNames));
             }
@@ -3701,7 +3705,7 @@ namespace Generator
                 DumpGObjects();
             }
 
-            Utils::MessageboxInfo("Finished dumping instances!");
+            Utils::MessageboxInfo("实例导出完成！");
         }
     }
 

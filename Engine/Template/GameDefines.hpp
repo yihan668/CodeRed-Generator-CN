@@ -1,8 +1,8 @@
 #pragma once
 #include <algorithm>
 #include <stdlib.h>
+#include <stdint.h>
 #include <locale.h>
-#include <xlocale>
 #include <ctype.h>
 #include <chrono>
 #include <thread>
@@ -539,6 +539,22 @@ private:
 		ArrayData = newArrayData;
 		ArrayMax = newArrayMax;
 	}
+};
+
+// 以下两个结构体被 TMap 使用，必须在 TMap 之前定义（否则 clang 会报不完整类型错误）。
+// FPointer
+// (0x0000 - 0x0004)
+struct FPointer
+{
+	uintptr_t Dummy; // 0x0000 (0x04)
+};
+
+// FQWord
+// (0x0000 - 0x0008)
+struct FQWord
+{
+	int32_t	A; // 0x0000 (0x04)
+	int32_t B; // 0x0004 (0x04)
 };
 
 // THIS CLASS CAN BE GAME SPECIFIC, MOST GAMES WILL GENERATE A STRUCT MIRROR!
@@ -1100,20 +1116,6 @@ struct FScriptDelegate
 	class FName FunctionName; // 0x0004 (0x08)
 };
 
-// FPointer
-// (0x0000 - 0x0004)
-struct FPointer
-{
-	uintptr_t Dummy; // 0x0000 (0x04)
-};
-
-// FQWord
-// (0x0000 - 0x0008)
-struct FQWord
-{
-	int32_t	A; // 0x0000 (0x04)
-	int32_t B; // 0x0004 (0x04)
-};
 /*
 # ========================================================================================= #
 # Classes

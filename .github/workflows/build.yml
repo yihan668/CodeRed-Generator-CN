@@ -1,0 +1,37 @@
+name: 构建中文版 DLL
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 编译 ${{ matrix.platform }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ x64, x86 ]
+
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 配置 MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: 编译 Release / ${{ matrix.platform }}
+        run: msbuild CodeRedGenerator.sln /m /p:Configuration=Release /p:Platform=${{ matrix.platform }} /p:PlatformToolset=v143 /v:minimal
+
+      - name: 列出产物
+        run: Get-ChildItem -Recurse -Filter *.dll | Select-Object FullName, Length
+
+      - name: 上传 DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeRedGenerator-${{ matrix.platform }}
+          path: |
+            **/CodeRedGenerator.dll
+          if-no-files-found: error

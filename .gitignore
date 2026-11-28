@@ -1,0 +1,17 @@
+# 编译中间产物
+build/
+Debug/
+Release/
+x64/
+x86/
+*.user
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.log
+
+# 本地工具链
+toolchain/
+*.zip

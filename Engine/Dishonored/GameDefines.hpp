@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <stdlib.h>
 #include <locale.h>
-#include <xlocale>
 #include <ctype.h>
 #include <chrono>
 #include <thread>
